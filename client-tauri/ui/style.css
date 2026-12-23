@@ -119,6 +119,17 @@ li {
   text-align: left;
 }
 
+/* On phones the host takes the whole row and its actions go below. */
+@media (max-width: 480px) {
+  li {
+    flex-wrap: wrap;
+  }
+
+  .host {
+    flex-basis: 100%;
+  }
+}
+
 .dot {
   grid-row: span 2;
   width: 8px;

@@ -139,7 +139,9 @@ async function refresh() {
     discover('discover_lan', 'lan', { empty: 'No computers found. Direct Network must be on in TailRemote.' }),
     discover('discover_tailnet', 'tailnet', {
       empty: 'No computers with TailRemote are online.',
-      missing: 'Tailscale is not installed on this device.',
+      missing: /Android/.test(navigator.userAgent)
+        ? 'Android apps cannot list the tailnet. Turn Tailscale on and enter the computer’s full name above.'
+        : 'Tailscale is not installed on this device.',
     }),
   ]);
   $('refresh').disabled = false;

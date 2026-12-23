@@ -14,6 +14,8 @@ use crate::{FoundHost, probe};
 const STATUS_TIMEOUT: Duration = Duration::from_secs(8);
 
 const BINARIES: &[&str] = &[
+    // The Android app of Tailscale has no command line.
+    #[cfg(not(target_os = "android"))]
     "tailscale",
     #[cfg(windows)]
     r"C:\Program Files\Tailscale\tailscale.exe",
