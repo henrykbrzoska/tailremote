@@ -6,6 +6,7 @@
   "permissions": [
     "allow-saved-hosts",
     "allow-forget-host",
+    "allow-this-computer",
     "allow-discover-lan",
     "allow-discover-tailnet",
     "allow-check-hosts",

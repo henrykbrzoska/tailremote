@@ -5,6 +5,7 @@ fn main() {
     let manifest = tauri_build::AppManifest::new().commands(&[
         "saved_hosts",
         "forget_host",
+        "this_computer",
         "discover_lan",
         "discover_tailnet",
         "check_hosts",

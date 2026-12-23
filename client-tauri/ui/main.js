@@ -120,9 +120,21 @@ async function discover(command, id, { empty, missing }) {
   }
 }
 
+async function loadThisComputer() {
+  try {
+    const hosts = await invoke('this_computer');
+    $('this-section').hidden = !hosts?.length;
+    if (!hosts?.length) return;
+    $('this').replaceChildren(...hosts.map((host) => hostRow(host, { online: true }).row));
+  } catch (error) {
+    $('this-note').textContent = String(error);
+  }
+}
+
 async function refresh() {
   $('refresh').disabled = true;
   await Promise.all([
+    loadThisComputer(),
     loadSaved(),
     discover('discover_lan', 'lan', { empty: 'No computers found. Direct Network must be on in TailRemote.' }),
     discover('discover_tailnet', 'tailnet', {

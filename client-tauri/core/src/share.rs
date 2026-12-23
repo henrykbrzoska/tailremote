@@ -15,6 +15,7 @@ use serde::Deserialize;
 use url::Url;
 
 use crate::address;
+use crate::FoundHost;
 
 const TIMEOUT: Duration = Duration::from_secs(3);
 const LOCAL_KEY_HEADER: &str = "X-TailRemote-Local";
@@ -31,6 +32,39 @@ struct Direct {
     #[serde(default)]
     #[serde(rename = "shareUrls")]
     share_urls: Vec<String>,
+    #[serde(default)]
+    addresses: Vec<DirectAddress>,
+}
+
+#[derive(Deserialize)]
+struct DirectAddress {
+    #[serde(default)]
+    label: String,
+    #[serde(default)]
+    url: String,
+    #[serde(default, rename = "shareUrl")]
+    share_url: String,
+}
+
+/// This computer as a host, when the TailRemote host runs here and Direct
+/// Network is on: one entry per address, with the sign-in token in `origin`
+/// (a share link), so QR/Copy link work without typing the passcode.
+pub fn this_computer() -> Option<Vec<FoundHost>> {
+    let key = read_local_key()?;
+    let status: Status = serde_json::from_slice(&get_status(LOCAL_API_PORT, &key)?).ok()?;
+    let direct = status.direct?;
+    let name = gethostname::gethostname().to_string_lossy().into_owned();
+    let hosts: Vec<FoundHost> = direct
+        .addresses
+        .into_iter()
+        .filter_map(|a| {
+            let link = if !a.share_url.is_empty() { a.share_url } else { a.url };
+            let origin = address::parse(&link).ok()?.origin;
+            let detail = if a.label.is_empty() { origin.clone() } else { a.label };
+            Some(FoundHost { name: name.clone(), os: detail, origin })
+        })
+        .collect();
+    (!hosts.is_empty()).then_some(hosts)
 }
 
 /// The share link for `origin`: with the sign-in token when the host runs on
@@ -45,17 +79,21 @@ fn local_share_url(origin: &str) -> Option<String> {
         return None;
     }
     let host = url.host_str()?;
-    if !matches!(host, "127.0.0.1" | "localhost" | "::1" | "[::1]") {
-        return None;
-    }
-    let _ = url.port_or_known_default()?;
+    let is_loopback = matches!(host, "127.0.0.1" | "localhost" | "::1" | "[::1]");
     let key = read_local_key()?;
     let status: Status = serde_json::from_slice(&get_status(LOCAL_API_PORT, &key)?).ok()?;
     let urls = status.direct?.share_urls;
-    // Prefer the URL for this exact origin; fall back to the first one.
+    if is_loopback {
+        // Any share URL reaches this host; prefer the exact origin.
+        return urls
+            .iter()
+            .find(|u| address::parse(u).map(|t| t.origin) == Ok(origin.to_owned()))
+            .or_else(|| urls.first())
+            .cloned();
+    }
+    // A LAN/VPN address of this computer: only its own share URL matches.
     urls.iter()
         .find(|u| address::parse(u).map(|t| t.origin) == Ok(origin.to_owned()))
-        .or_else(|| urls.first())
         .cloned()
 }
 

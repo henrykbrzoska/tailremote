@@ -18,6 +18,13 @@ fn forget_host(store: State<'_, Store>, origin: String) -> Result<(), String> {
     store.forget(&origin)
 }
 
+/// This computer's own host addresses (with sign-in tokens), when the
+/// TailRemote host runs here. `null` when it does not.
+#[tauri::command]
+async fn this_computer() -> Result<Option<Vec<FoundHost>>, String> {
+    blocking(share::this_computer).await
+}
+
 #[tauri::command]
 async fn discover_lan() -> Result<Vec<FoundHost>, String> {
     blocking(|| lan::discover(LAN_SCAN)).await?
@@ -87,6 +94,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             saved_hosts,
             forget_host,
+            this_computer,
             discover_lan,
             discover_tailnet,
             check_hosts,
