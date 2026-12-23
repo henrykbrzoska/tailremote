@@ -49,6 +49,7 @@ fn from_txt(txt: impl Fn(&str) -> Option<String>) -> Option<FoundHost> {
         name: get("name").unwrap_or_else(|| origin.clone()),
         os: get("os").unwrap_or_default(),
         origin,
+        share_link: String::new(),
     })
 }
 
@@ -65,7 +66,7 @@ mod tests {
         let parts = host(&[("name", "PC"), ("os", "Windows"), ("host", "10.0.0.2"), ("port", "7444"), ("scheme", "http")]);
         assert_eq!(
             parts,
-            Some(FoundHost { name: "PC".into(), os: "Windows".into(), origin: "http://10.0.0.2:7444".into() })
+            Some(FoundHost { name: "PC".into(), os: "Windows".into(), origin: "http://10.0.0.2:7444".into(), share_link: String::new() })
         );
         let url = host(&[("name", "PC"), ("url", "https://pc.x.ts.net:7443")]).unwrap();
         assert_eq!(url.origin, "https://pc.x.ts.net:7443");

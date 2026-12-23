@@ -30,7 +30,7 @@ struct Status {
 #[derive(Deserialize)]
 struct Direct {
     #[serde(default)]
-    #[serde(rename = "shareUrls")]
+    #[serde(rename = "urls")]
     share_urls: Vec<String>,
     #[serde(default)]
     addresses: Vec<DirectAddress>,
@@ -47,8 +47,8 @@ struct DirectAddress {
 }
 
 /// This computer as a host, when the TailRemote host runs here and Direct
-/// Network is on: one entry per address, with the sign-in token in `origin`
-/// (a share link), so QR/Copy link work without typing the passcode.
+/// Network is on: one entry per address. `origin` is the plain address;
+/// `share_link` carries the sign-in token for QR/Copy link.
 pub fn this_computer() -> Option<Vec<FoundHost>> {
     let key = read_local_key()?;
     let status: Status = serde_json::from_slice(&get_status(LOCAL_API_PORT, &key)?).ok()?;
@@ -58,10 +58,9 @@ pub fn this_computer() -> Option<Vec<FoundHost>> {
         .addresses
         .into_iter()
         .filter_map(|a| {
-            let link = if !a.share_url.is_empty() { a.share_url } else { a.url };
-            let origin = address::parse(&link).ok()?.origin;
+            let origin = address::parse(&a.url).ok()?.origin;
             let detail = if a.label.is_empty() { origin.clone() } else { a.label };
-            Some(FoundHost { name: name.clone(), os: detail, origin })
+            Some(FoundHost { name: name.clone(), os: detail, origin, share_link: a.share_url })
         })
         .collect();
     (!hosts.is_empty()).then_some(hosts)
@@ -81,7 +80,8 @@ fn local_share_url(origin: &str) -> Option<String> {
     let host = url.host_str()?;
     let is_loopback = matches!(host, "127.0.0.1" | "localhost" | "::1" | "[::1]");
     let key = read_local_key()?;
-    let status: Status = serde_json::from_slice(&get_status(LOCAL_API_PORT, &key)?).ok()?;
+    let body = get_status(LOCAL_API_PORT, &key)?;
+    let status: Status = serde_json::from_slice(&body).ok()?;
     let urls = status.direct?.share_urls;
     if is_loopback {
         // Any share URL reaches this host; prefer the exact origin.

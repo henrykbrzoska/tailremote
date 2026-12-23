@@ -107,6 +107,7 @@ fn parse_status(json: &[u8]) -> Result<Vec<FoundHost>, String> {
                 os: p.os,
                 // The host only accepts its MagicDNS name, not the 100.x address.
                 origin: format!("https://{dns}:{TAILNET_PORT}"),
+                share_link: String::new(),
             })
         })
         .collect();

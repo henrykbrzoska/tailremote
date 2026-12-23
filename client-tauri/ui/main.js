@@ -15,9 +15,9 @@ async function connect(address, name, button) {
   }
 }
 
-async function copyHostLink(origin, button) {
+async function copyHostLink(host, button) {
   try {
-    const link = await invoke('host_link', { address: origin });
+    const link = host.shareLink || (await invoke('host_link', { address: host.origin }));
     await navigator.clipboard.writeText(link);
     const label = button.textContent;
     button.textContent = 'Copied';
@@ -33,7 +33,7 @@ async function showHostLink(host, button) {
   showError();
   button.disabled = true;
   try {
-    const link = await invoke('host_link', { address: host.origin });
+    const link = host.shareLink || (await invoke('host_link', { address: host.origin }));
     const svg = await invoke('host_qr', { link });
     linkHost = { ...host, origin: link };
     $('host-link-name').textContent = host.name;
@@ -48,7 +48,7 @@ async function showHostLink(host, button) {
   }
 }
 
-$('host-link-copy').onclick = () => linkHost && copyHostLink(linkHost.origin, $('host-link-copy'));
+$('host-link-copy').onclick = () => linkHost && copyHostLink(linkHost, $('host-link-copy'));
 $('host-link-close').onclick = () => $('host-link').close();
 
 function hostRow(host, { online, onForget } = {}) {
@@ -63,7 +63,7 @@ function hostRow(host, { online, onForget } = {}) {
   qr.onclick = () => showHostLink(host, qr);
   const copy = element('button', 'copy-link', 'Copy link');
   copy.setAttribute('aria-label', `Copy link to ${host.name}`);
-  copy.onclick = () => copyHostLink(host.origin, copy);
+  copy.onclick = () => copyHostLink(host, copy);
   row.append(open, qr, copy);
 
   const setOnline = (value) => {
