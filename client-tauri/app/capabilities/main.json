@@ -10,15 +10,6 @@
     "allow-discover-tailnet",
     "allow-check-hosts",
     "allow-connect",
-    "allow-text-peers",
-    "allow-text-history",
-    "allow-text-send",
-    "allow-text-forget",
-    "allow-text-open",
-    "allow-text-pair",
-    "allow-text-cancel-pairing",
-    "allow-text-server",
-    "allow-text-set-server",
-    "core:event:allow-listen"
+    "allow-host-qr"
   ]
 }

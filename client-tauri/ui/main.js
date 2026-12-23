@@ -1,5 +1,4 @@
 import { $, element, invoke, showError } from './dom.js';
-import { openText } from './text.js';
 
 async function connect(address, name, button) {
   showError();
@@ -16,6 +15,40 @@ async function connect(address, name, button) {
   }
 }
 
+async function copyHostLink(origin, button) {
+  try {
+    await navigator.clipboard.writeText(origin);
+    const label = button.textContent;
+    button.textContent = 'Copied';
+    setTimeout(() => (button.textContent = label), 1500);
+  } catch (error) {
+    showError(`Could not copy link: ${error.message}`);
+  }
+}
+
+let linkHost = null;
+
+async function showHostLink(host, button) {
+  showError();
+  button.disabled = true;
+  try {
+    const svg = await invoke('host_qr', { address: host.origin });
+    linkHost = host;
+    $('host-link-name').textContent = host.name;
+    $('host-link-url').textContent = host.origin;
+    // SVG comes from our own QR encoder over a validated origin.
+    $('host-link-qr').innerHTML = svg;
+    $('host-link').showModal();
+  } catch (error) {
+    showError(error);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$('host-link-copy').onclick = () => linkHost && copyHostLink(linkHost.origin, $('host-link-copy'));
+$('host-link-close').onclick = () => $('host-link').close();
+
 function hostRow(host, { online, onForget } = {}) {
   const row = document.createElement('li');
   const open = element('button', 'host');
@@ -23,10 +56,13 @@ function hostRow(host, { online, onForget } = {}) {
   const detail = [host.os, host.origin].filter(Boolean).join(' · ');
   open.append(dot, element('span', 'name', host.name), element('span', 'detail', detail));
   open.onclick = () => connect(host.origin, host.name, open);
-  const text = element('button', 'text', 'Text');
-  text.setAttribute('aria-label', `Share text with ${host.name}`);
-  text.onclick = () => openText(host.origin, text);
-  row.append(open, text);
+  const qr = element('button', 'qr', 'QR');
+  qr.setAttribute('aria-label', `Show QR code for ${host.name}`);
+  qr.onclick = () => showHostLink(host, qr);
+  const copy = element('button', 'copy-link', 'Copy link');
+  copy.setAttribute('aria-label', `Copy link to ${host.name}`);
+  copy.onclick = () => copyHostLink(host.origin, copy);
+  row.append(open, qr, copy);
 
   const setOnline = (value) => {
     dot.classList.toggle('online', value);

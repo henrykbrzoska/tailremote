@@ -14,36 +14,14 @@ so hosts need no changes.
 
 - Finds hosts on the local network (mDNS) and in the tailnet (`tailscale status`).
 - Connects by address or by pasted sign-in link, and remembers hosts.
-- Shares text between two computers that both run the client (see below).
+- Each host has **QR** and **Copy link** buttons: the QR code and the copied
+  link carry the host address (e.g. `http://192.168.1.5:7444`), so another
+  device can connect by scanning or pasting it. The passcode is not in the
+  link; it is entered on the host's own page.
 - Only tried on Windows so far. Linux, macOS and Android are untested; there is
   no Android project yet.
 - The passcode is entered on the host's own page. The client does not store it;
   the sign-in cookie stays in the WebView profile.
-
-## Shared text
-
-Press **Text** next to a computer and enter the six-digit code it shows. After
-that, text pasted on either computer appears on both. The client has to be
-running on both, and the firewall has to allow TCP port 7445.
-
-The shared text server can be turned off with the **Shared text server**
-switch on the host list. While it is off, the client accepts no connections,
-does not reconnect to paired computers and cannot send text; paired computers
-and history stay on disk. The switch is remembered across restarts
-(`text-settings.json` in the app's config directory).
-
-- Paired computers reconnect on their own. Text shared while one is offline is
-  delivered once both clients run again.
-- Texts are kept in memory only and disappear when the client is closed. The
-  limit is 1 MB per text.
-- The connection is encrypted (Noise XX); the code is checked with SPAKE2, so it
-  is never sent and each code allows one attempt.
-- The device key and the paired computers are in `text-key.json` and
-  `text-peers.json` in the app's config directory.
-
-To try it on one machine, run the app and
-`cargo run -p tailremote-client-core --example text_peer`, then enter
-`127.0.0.2` in the app and press **Text**.
 
 ## Clipboard in sessions
 
@@ -54,7 +32,7 @@ clipboard. On other systems the limitation remains.
 
 ## Layout
 
-- `core/`: addresses, discovery, saved hosts, shared text. No UI dependencies.
+- `core/`: addresses, discovery, saved hosts. No UI dependencies.
 - `app/`: Tauri application and session windows.
 - `ui/`: the host list, plain HTML/CSS/JS without a build step.
 

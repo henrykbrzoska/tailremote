@@ -1,5 +1,4 @@
 mod session;
-mod text;
 
 use std::time::Duration;
 
@@ -51,6 +50,20 @@ async fn connect(app: AppHandle, address: String, name: String) -> Result<(), St
     session::open(&app, &host, target.open_url).map_err(|e| format!("Could not open the session: {e}"))
 }
 
+/// QR code (SVG) for a host link, so another device can scan it and connect.
+/// The link is the host origin (`http://192.168.1.5:7444`); the passcode is
+/// still entered on the host's own page.
+#[tauri::command]
+fn host_qr(address: String) -> Result<String, String> {
+    let target = address::parse(&address)?;
+    let code = qrcode::QrCode::new(target.origin.as_bytes()).map_err(|e| e.to_string())?;
+    Ok(code
+        .render::<qrcode::render::svg::Color>()
+        .dark_color(qrcode::render::svg::Color("#000000"))
+        .light_color(qrcode::render::svg::Color("#ffffff"))
+        .build())
+}
+
 async fn blocking<T: Send + 'static>(task: impl FnOnce() -> T + Send + 'static) -> Result<T, String> {
     tauri::async_runtime::spawn_blocking(task).await.map_err(|e| e.to_string())
 }
@@ -61,7 +74,6 @@ pub fn run() {
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("hosts.json");
             app.manage(Store::new(path));
-            app.manage(text::Text::start(app.handle())?);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -71,15 +83,7 @@ pub fn run() {
             discover_tailnet,
             check_hosts,
             connect,
-            text::text_peers,
-            text::text_history,
-            text::text_send,
-            text::text_forget,
-            text::text_open,
-            text::text_pair,
-            text::text_cancel_pairing,
-            text::text_server,
-            text::text_set_server
+            host_qr
         ])
         .run(tauri::generate_context!())
         .expect("failed to start the TailRemote client");

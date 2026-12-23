@@ -77,3 +77,4 @@ jobs:
             client-tauri/target/release/tailremote-client*
             client-tauri/target/release/tailremote_client*
           if-no-files-found: error
+

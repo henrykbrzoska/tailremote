@@ -8,12 +8,6 @@
     <script type="module" src="main.js"></script>
   </head>
   <body>
-    <aside id="pairing-request" role="alert" hidden>
-      <p><strong id="pairing-from"></strong> wants to share text with this computer. Enter this code there:</p>
-      <p id="pairing-code"></p>
-      <button id="pairing-reject">Reject</button>
-    </aside>
-
     <main id="hosts-view">
       <form id="connect">
         <label for="address">Connect to a computer</label>
@@ -27,21 +21,9 @@
             autofocus
           />
           <button class="primary">Connect</button>
-          <button id="address-text" type="button">Text</button>
         </div>
       </form>
       <p id="error" role="alert" hidden></p>
-
-      <section>
-        <h2>Shared text</h2>
-        <label class="switch-row">
-          <input id="text-server" type="checkbox" checked />
-          <span>Shared text server</span>
-          <span id="text-server-state" class="detail"></span>
-        </label>
-        <ul id="peers"></ul>
-        <p id="peers-note" class="note"></p>
-      </section>
 
       <section>
         <h2>Saved</h2>
@@ -64,32 +46,14 @@
       <button id="refresh">Refresh</button>
     </main>
 
-    <main id="text-view" hidden>
-      <header class="row">
-        <button id="text-back">Back</button>
-        <div>
-          <h1 id="text-name"></h1>
-          <p id="text-state" class="note"></p>
-        </div>
-      </header>
-      <ol id="entries" aria-live="polite"></ol>
-      <form id="text-form">
-        <label for="text-input">Text for both computers</label>
-        <textarea id="text-input" rows="4" placeholder="Paste or type. Enter shares it, Shift+Enter adds a line."></textarea>
-        <button class="primary">Share</button>
-      </form>
-      <p id="text-error" role="alert" hidden></p>
-    </main>
-
-    <dialog id="pairing">
-      <form id="pairing-form">
-        <label for="code">Enter the code shown on <span id="pairing-to"></span></label>
-        <input id="code" inputmode="numeric" autocomplete="off" maxlength="7" />
-        <div class="row">
-          <button class="primary">Pair</button>
-          <button id="pairing-cancel" type="button">Cancel</button>
-        </div>
-      </form>
+    <dialog id="host-link">
+      <p><strong id="host-link-name"></strong></p>
+      <div id="host-link-qr"></div>
+      <p id="host-link-url" class="detail"></p>
+      <div class="row">
+        <button id="host-link-copy" class="primary">Copy link</button>
+        <button id="host-link-close">Close</button>
+      </div>
     </dialog>
   </body>
 </html>

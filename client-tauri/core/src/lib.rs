@@ -5,7 +5,6 @@ pub mod lan;
 pub mod probe;
 pub mod store;
 pub mod tailnet;
-pub mod text;
 
 use serde::Serialize;
 

@@ -9,15 +9,7 @@ fn main() {
         "discover_tailnet",
         "check_hosts",
         "connect",
-        "text_peers",
-        "text_history",
-        "text_send",
-        "text_forget",
-        "text_open",
-        "text_pair",
-        "text_cancel_pairing",
-        "text_server",
-        "text_set_server",
+        "host_qr",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
         .expect("failed to run the Tauri build script");
