@@ -3,7 +3,7 @@ mod session;
 use std::time::Duration;
 
 use tailremote_client_core::store::{SavedHost, Store};
-use tailremote_client_core::{FoundHost, address, lan, probe, tailnet};
+use tailremote_client_core::{FoundHost, address, lan, probe, share, tailnet};
 use tauri::{AppHandle, Manager, State};
 
 const LAN_SCAN: Duration = Duration::from_secs(3);
@@ -50,13 +50,21 @@ async fn connect(app: AppHandle, address: String, name: String) -> Result<(), St
     session::open(&app, &host, target.open_url).map_err(|e| format!("Could not open the session: {e}"))
 }
 
-/// QR code (SVG) for a host link, so another device can scan it and connect.
-/// The link is the host origin (`http://192.168.1.5:7444`); the passcode is
-/// still entered on the host's own page.
+/// The link to share for a host: its origin, plus the sign-in token when the
+/// host runs on this computer and hands the token to local requests.
 #[tauri::command]
-fn host_qr(address: String) -> Result<String, String> {
+async fn host_link(address: String) -> Result<String, String> {
     let target = address::parse(&address)?;
-    let code = qrcode::QrCode::new(target.origin.as_bytes()).map_err(|e| e.to_string())?;
+    let origin = target.origin;
+    blocking(move || share::share_link(&origin)).await
+}
+
+/// QR code (SVG) for a host link, so another device can scan it and connect
+/// without typing the passcode.
+#[tauri::command]
+fn host_qr(link: String) -> Result<String, String> {
+    let target = address::parse(&link)?;
+    let code = qrcode::QrCode::new(target.open_url.as_str().as_bytes()).map_err(|e| e.to_string())?;
     Ok(code
         .render::<qrcode::render::svg::Color>()
         .dark_color(qrcode::render::svg::Color("#000000"))
@@ -83,6 +91,7 @@ pub fn run() {
             discover_tailnet,
             check_hosts,
             connect,
+            host_link,
             host_qr
         ])
         .run(tauri::generate_context!())

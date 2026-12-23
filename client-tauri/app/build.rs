@@ -9,6 +9,7 @@ fn main() {
         "discover_tailnet",
         "check_hosts",
         "connect",
+        "host_link",
         "host_qr",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))

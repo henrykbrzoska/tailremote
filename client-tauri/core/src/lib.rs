@@ -3,6 +3,7 @@
 pub mod address;
 pub mod lan;
 pub mod probe;
+pub mod share;
 pub mod store;
 pub mod tailnet;
 

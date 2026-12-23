@@ -17,7 +17,8 @@ async function connect(address, name, button) {
 
 async function copyHostLink(origin, button) {
   try {
-    await navigator.clipboard.writeText(origin);
+    const link = await invoke('host_link', { address: origin });
+    await navigator.clipboard.writeText(link);
     const label = button.textContent;
     button.textContent = 'Copied';
     setTimeout(() => (button.textContent = label), 1500);
@@ -32,10 +33,11 @@ async function showHostLink(host, button) {
   showError();
   button.disabled = true;
   try {
-    const svg = await invoke('host_qr', { address: host.origin });
-    linkHost = host;
+    const link = await invoke('host_link', { address: host.origin });
+    const svg = await invoke('host_qr', { link });
+    linkHost = { ...host, origin: link };
     $('host-link-name').textContent = host.name;
-    $('host-link-url').textContent = host.origin;
+    $('host-link-url').textContent = link;
     // SVG comes from our own QR encoder over a validated origin.
     $('host-link-qr').innerHTML = svg;
     $('host-link').showModal();
