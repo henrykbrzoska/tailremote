@@ -6,6 +6,8 @@
 
 # TailRemote
 
+> **This fork includes a desktop and Android client** — see [`client-tauri/`](client-tauri/README.md). Forked from [LewisOrton/tailremote](https://github.com/LewisOrton/tailremote).
+
 **The fastest remote desktop. 0.5 MB native host (macOS · Windows · Linux) over Tailscale & LAN.**
 
 **[Native Apps: iPad, Android, Desktop & Steam Deck (via Steam) · Join TestFlight →](https://tailremote.com/apps)**
